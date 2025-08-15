@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>تولدت مبارک — سورپرایز</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#ffeaf2; /* ملایم صورتی */
+      --pink:#ff7fbf;
+      --purple:#8b5cf6;
+      --card-bg:#fff7ff;
+      --paper1:#fce8ff;
+      --paper2:#fff0f8;
+    }
+    html,body{height:100%;margin:0;font-family: 'Vazirmatn', system-ui, sans-serif;background:var(--bg);color:#2b2b2b}
+    .container{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .stage{width:100%;max-width:980px;background:linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0.2));border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,0.08);padding:28px;position:relative}
+
+    /* Header name */
+    .header{text-align:center;margin-bottom:18px}
+    .name{font-size:36px;font-weight:700;color:var(--purple);letter-spacing:1px}
+
+    /* Cake area */
+    .cake-area{display:flex;flex-direction:column;align-items:center;gap:12px}
+
+    .cake-wrap{position:relative;width:640px;max-width:95%;height:360px;display:flex;align-items:center;justify-content:center}
+
+    /* cake SVG container */
+    .cake-svg{width:60%;min-width:360px}
+
+    /* controls */
+    .controls{display:flex;gap:12px;align-items:center}
+    .btn{background:linear-gradient(180deg,var(--purple),#6a46f5);color:white;padding:10px 16px;border-radius:12px;border:none;cursor:pointer;box-shadow:0 6px 18px rgba(103,58,183,0.28);font-weight:600}
+    .btn.secondary{background:linear-gradient(180deg,var(--pink),#ff5baa);}
+
+    /* hidden after celebration */
+    .hidden{opacity:0;transform:translateY(20px);pointer-events:none}
+
+    /* confetti (کاغذ رنگی) */
+    .confetti{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+    .piece{position:absolute;width:12px;height:18px;opacity:0;transform:translateY(-10px) rotate(20deg);}
+
+    /* postcard */
+    .postcard{width:72%;max-width:740px;margin:18px auto 0;background:linear-gradient(180deg,var(--card-bg),#fff);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,0.08);overflow:hidden;display:flex;transform-origin:center;transition:transform .6s ease,opacity .6s ease}
+    .postcard .left,.postcard .right{flex:1;padding:28px;min-height:220px}
+    .postcard .left{background:linear-gradient(90deg,var(--paper1),var(--paper2));display:flex;align-items:center;justify-content:center}
+    .postcard .right{background:linear-gradient(90deg,var(--paper2),#fff8fb);display:flex;align-items:center;justify-content:center}
+    .postcard .spine{width:4px;background:linear-gradient(180deg,rgba(0,0,0,0.06),rgba(0,0,0,0.02));box-shadow:inset 0 0 12px rgba(0,0,0,0.06);}
+
+    .poem{font-size:18px;line-height:1.8;padding:6px 10px;text-align:right}
+    .wish{font-size:18px;line-height:1.6;padding:6px 10px;text-align:center}
+
+    /* candle flame */
+    .flame{transform-origin:center bottom}
+    /* smoke */
+    .smoke{position:absolute;top:28%;left:50%;transform:translateX(-50%);pointer-events:none}
+
+    /* fade out cake */
+    .cake-fade{transition:opacity .9s ease,transform .9s ease}
+
+    /* small responsive tweaks */
+    @media (max-width:640px){.name{font-size:26px}.cake-wrap{height:300px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="stage" id="stage">
+      <div class="header">
+        <div class="name">سارینا امانی</div>
+      </div>
+
+      <div class="cake-area">
+        <div class="cake-wrap" id="cakeWrap">
+          <!-- SVG cake: لایه‌ها، زوایا، شمع‌ها -->
+          <svg class="cake-svg" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="cakeGrad" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#fef" stop-opacity="1"/>
+                <stop offset="100%" stop-color="#f3e1ff" stop-opacity="1"/>
+              </linearGradient>
+
+              <radialGradient id="icingGlow" cx="50%" cy="10%" r="60%">
+                <stop offset="0%" stop-color="#fff" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#ffd6ff" stop-opacity="0.6"/>
+              </radialGradient>
+
+              <filter id="flameFilter" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="2" result="g"/>
+                <feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <!-- cake plate -->
+            <ellipse cx="300" cy="330" rx="200" ry="30" fill="#fff1"/>
+
+            <!-- big cake body -->
+            <g id="cake">
+              <rect x="120" y="180" width="360" height="140" rx="30" ry="30" fill="url(#cakeGrad)" stroke="#e7c9ff" stroke-width="3"/>
+              <!-- icing drips -->
+              <path d="M120 210 C150 170 200 230 260 210 C320 190 380 240 480 210 L480 320 L120 320 Z" fill="url(#icingGlow)" opacity="0.95"/>
+
+              <!-- decorative stripes -->
+              <g opacity="0.45">
+                <rect x="140" y="210" width="40" height="60" rx="8" fill="#ffd6ff"/>
+                <rect x="220" y="210" width="40" height="60" rx="8" fill="#ffe6fb"/>
+                <rect x="300" y="210" width="40" height="60" rx="8" fill="#f6d8ff"/>
+                <rect x="380" y="210" width="40" height="60" rx="8" fill="#ffe6fb"/>
+              </g>
+            </g>
+
+            <!-- 19 candles across the top of the cake -->
+            <g id="candles">
+              <!-- calculate positions -->
+            </g>
+
+            <!-- smoke group (hidden until blown) -->
+            <g id="smokes" class="smoke"></g>
+          </svg>
+        </div>
+
+        <div class="controls" id="controls">
+          <button class="btn" id="clickBlow">فوت کن (کلیک)</button>
+          <button class="btn secondary" id="micBlow">فوت با میکروفون</button>
+          <div id="micStatus" style="font-size:13px;color:#6b7280;padding-right:8px">وضعیت میکروفون: خاموش</div>
+        </div>
+
+        <div class="confetti" id="confetti"></div>
+
+        <div class="postcard hidden" id="postcard">
+          <div class="right">
+            <div class="poem">
+              "یک جهان قاصدک ناز به راهت باشد بوی گل، نذر قشنگی نگاهت باشد و خداوند شب و روز و تمام لحظات با همه قدرت خود پشت و پناهت باشد — تولدت مبارک"
+            </div>
+          </div>
+          <div class="spine"></div>
+          <div class="left">
+            <div class="wish">تولدت مبارک — امیدوارم بهترین‌ها برات رقم بخوره و تمام آرزوهایت خاطره بشن</div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Helper: create 19 candles with detailed flame graphics
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const candlesGroup = document.getElementById('candles');
+    const candleCount = 19;
+    const cakeLeft = 140, cakeRight = 460; // approximate top width region
+    for(let i=0;i<candleCount;i++){
+      const t = i/(candleCount-1);
+      const x = cakeLeft + t*(cakeRight-cakeLeft);
+      const yBase = 182; // top of cake body
+      const candle = document.createElementNS(svgNS,'g');
+      candle.setAttribute('class','candle');
+      candle.setAttribute('data-index',i);
+      candle.setAttribute('transform',`translate(${x},${yBase - 8})`);
+
+      // candle body
+      const rect = document.createElementNS(svgNS,'rect');
+      rect.setAttribute('x',-6);
+      rect.setAttribute('y',-26);
+      rect.setAttribute('width',12);
+      rect.setAttribute('height',26);
+      rect.setAttribute('rx',3);
+      rect.setAttribute('fill', i%2? '#fff' : '#e6d9ff');
+      rect.setAttribute('stroke','#ffecf8');
+      rect.setAttribute('stroke-width','1');
+      candle.appendChild(rect);
+
+      // wick
+      const wick = document.createElementNS(svgNS,'rect');
+      wick.setAttribute('x',-1);
+      wick.setAttribute('y',-30);
+      wick.setAttribute('width',2);
+      wick.setAttribute('height',6);
+      wick.setAttribute('rx',1);
+      wick.setAttribute('fill','#222');
+      candle.appendChild(wick);
+
+      // flame group - two layered paths for richness
+      const flameGroup = document.createElementNS(svgNS,'g');
+      flameGroup.setAttribute('class','flame');
+      flameGroup.setAttribute('transform','translate(0,-34)');
+
+      const flameOuter = document.createElementNS(svgNS,'path');
+      flameOuter.setAttribute('d','M0 10 C6 8 10 -2 0 -18 C-10 -2 -6 8 0 10 Z');
+      flameOuter.setAttribute('fill','#ffd1f0');
+      flameOuter.setAttribute('opacity','0.95');
+      flameOuter.setAttribute('filter','url(#flameFilter)');
+      flameGroup.appendChild(flameOuter);
+
+      const flameInner = document.createElementNS(svgNS,'path');
+      flameInner.setAttribute('d','M0 6 C3 4 6 0 0 -10 C-6 0 -3 4 0 6 Z');
+      flameInner.setAttribute('fill','#fff8d6');
+      flameInner.setAttribute('opacity','0.98');
+      flameInner.setAttribute('filter','url(#flameFilter)');
+      flameGroup.appendChild(flameInner);
+
+      candle.appendChild(flameGroup);
+
+      candlesGroup.appendChild(candle);
+    }
+
+    // state
+    let candlesLit = Array(candleCount).fill(true);
+    let blown = false;
+
+    const clickBtn = document.getElementById('clickBlow');
+    const micBtn = document.getElementById('micBlow');
+    const micStatus = document.getElementById('micStatus');
+    const confettiRoot = document.getElementById('confetti');
+    const postcard = document.getElementById('postcard');
+    const cakeWrap = document.getElementById('cakeWrap');
+
+    clickBtn.addEventListener('click', ()=>triggerBlow());
+
+    // AUDIO: use getUserMedia + analyser to detect 'blow' sound / airflow
+    let audioStream=null, analyser=null, audioContext=null, source=null;
+    let listening=false;
+    micBtn.addEventListener('click', async ()=>{
+      if(!listening){
+        try{
+          audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioContext = new (window.AudioContext||window.webkitAudioContext)();
+          source = audioContext.createMediaStreamSource(audioStream);
+          analyser = audioContext.createAnalyser();
+          analyser.fftSize = 2048;
+          source.connect(analyser);
+          micStatus.textContent = 'وضعیت میکروفون: فعال — لطفا فوت کن';
+          micBtn.textContent = 'خاموش کردن میکروفون';
+          listening = true;
+          monitorAudio();
+        }catch(e){
+          micStatus.textContent = 'دسترسی میکروفون داده نشد';
+          console.error(e);
+        }
+      } else {
+        stopMic();
+      }
+    });
+
+    function stopMic(){
+      if(audioStream){
+        audioStream.getTracks().forEach(t=>t.stop());
+      }
+      if(audioContext) audioContext.close();
+      analyser=null;audioContext=null;audioStream=null;listening=false;
+      micBtn.textContent='فوت با میکروفون';
+      micStatus.textContent='وضعیت میکروفون: خاموش';
+    }
+
+    // monitor audio and detect sudden spike characteristic of blowing
+    function monitorAudio(){
+      const data = new Uint8Array(analyser.fftSize);
+      let lastAvg = 0;
+      let blowDetected=false;
+      function loop(){
+        analyser.getByteTimeDomainData(data);
+        // compute RMS (volume)
+        let sum=0;
+        for(let i=0;i<data.length;i++){let v=(data[i]-128)/128;sum+=v*v}
+        const rms = Math.sqrt(sum/data.length);
+        // detect fast rise: if rms jumps significantly from lastAvg
+        if(!blowDetected && rms > 0.08 && rms - lastAvg > 0.03){
+          blowDetected=true;
+          micStatus.textContent='نفست رو دریافت کردم!';
+          triggerBlow();
+          setTimeout(()=>blowDetected=false,1500);
+        }
+        lastAvg = lastAvg*0.8 + rms*0.2;
+        if(listening) requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    // trigger blow: extinguish candles gradually, show smoke and confetti, show postcard
+    function triggerBlow(){
+      if(blown) return; blown=true;
+      // extinguish flames visually: animate flame opacity -> 0 and then add smoke
+      const candleElems = document.querySelectorAll('.candle');
+      candleElems.forEach((c,i)=>{
+        const flame = c.querySelector('.flame');
+        // staggered extinguish
+        setTimeout(()=>{
+          flame.style.transition='transform .9s ease, opacity .9s ease';
+          flame.style.opacity='0';
+          flame.style.transform='translateY(-6px) scale(0.6) rotate(-6deg)';
+          candlesLit[i]=false;
+          // spawn smoke at candle position
+          createSmokeAt(c.getCTM ? getCtmPos(c) : getApproxPos(i));
+        }, i*80);
+      });
+
+      // fade out cake after small delay, then confetti and postcard
+      setTimeout(()=>{
+        document.getElementById('cake').classList.add('cake-fade');
+        document.getElementById('cake').style.transition='opacity 900ms ease, transform 900ms ease';
+        document.getElementById('cake').style.opacity='0';
+        document.getElementById('cake').style.transform='scale(0.9) translateY(20px)';
+        // confetti
+        burstConfetti();
+      }, 1500 + candleCount*60);
+
+      setTimeout(()=>{
+        // show postcard
+        postcard.classList.remove('hidden');
+        postcard.style.transform='scale(1)';
+        postcard.style.opacity='1';
+        // hide controls
+        document.getElementById('controls').classList.add('hidden');
+      }, 2800 + candleCount*60);
+
+      // stop mic if active
+      stopMic();
+    }
+
+    // approximate position conversion - compute bounding box of candle group
+    function getApproxPos(index){
+      const svg = document.querySelector('.cake-svg');
+      const bbox = svg.getBoundingClientRect();
+      const t = index/(candleCount-1);
+      const x = bbox.left + (bbox.width)*(0.23 + t*0.54);
+      const y = bbox.top + (bbox.height)*0.22;
+      return {x,y};
+    }
+
+    function getCtmPos(elem){
+      // Convert local svg point to screen by using getScreenCTM
+      const svg = document.querySelector('.cake-svg');
+      const pt = svg.createSVGPoint();
+      pt.x = 0; pt.y = 0;
+      const matrix = elem.getCTM();
+      const transformed = pt.matrixTransform(matrix);
+      const bbox = svg.getBoundingClientRect();
+      return {x: bbox.left + transformed.x*(bbox.width/600), y: bbox.top + transformed.y*(bbox.height/400)};
+    }
+
+    function createSmokeAt(pos){
+      const svg = document.querySelector('.cake-svg');
+      const smoke = document.createElementNS(svgNS,'g');
+      // create few bezier paths with low opacity rising up
+      for(let i=0;i<3;i++){
+        const p = document.createElementNS(svgNS,'path');
+        const startX = (Math.random()*12 -6);
+        const d = `M ${startX} 0 C ${startX-6} ${-12 - i*6} ${startX+6} ${-36 - i*8} ${startX + (Math.random()*12-6)} ${-60 - i*12}`;
+        p.setAttribute('d',d);
+        p.setAttribute('stroke','rgba(120,100,140,0.22)');
+        p.setAttribute('stroke-width','6');
+        p.setAttribute('fill','none');
+        p.setAttribute('stroke-linecap','round');
+        p.style.opacity='0';
+        smoke.appendChild(p);
+
+        // animate with JS
+        (function(path, delay){
+          setTimeout(()=>{
+            path.style.transition='opacity 900ms ease, transform 1800ms ease';
+            path.style.opacity='1';
+            path.setAttribute('transform',`translate(${(Math.random()*10-5)},${-10})`);
+            setTimeout(()=>{path.style.opacity='0';},1200);
+          }, delay);
+        })(p, i*160);
+      }
+      // position smoke group roughly above cake center
+      smoke.setAttribute('transform', 'translate(300,120)');
+      svg.appendChild(smoke);
+      // remove after animation
+      setTimeout(()=>{if(smoke.parentNode) smoke.parentNode.removeChild(smoke);},2600);
+    }
+
+    // confetti generator (purple/pink pieces)
+    function burstConfetti(){
+      const root = confettiRoot;
+      const colors = ['#ff8acb','#d19bff','#ffd6f0','#f9c6ff'];
+      for(let i=0;i<80;i++){
+        const el = document.createElement('div');
+        el.className='piece';
+        el.style.background = colors[i%colors.length];
+        el.style.left = (50 + (Math.random()*80-40)) + '%';
+        el.style.top = '-8%';
+        el.style.transform = `translateY(-10px) rotate(${Math.random()*360}deg)`;
+        el.style.opacity='1';
+        el.style.width = (6 + Math.random()*14) + 'px';
+        el.style.height = (8 + Math.random()*16) + 'px';
+        el.style.borderRadius = (Math.random()>0.5? '2px':'6px');
+        root.appendChild(el);
+
+        // animate drop
+        const fall = 1200 + Math.random()*1600;
+        el.animate([
+          {transform: `translateY(-10px) rotate(0deg)`, opacity:1},
+          {transform: `translateY(${60 + Math.random()*120}vh) rotate(${Math.random()*720}deg)`, opacity:0.95}
+        ],{duration:fall, easing:'cubic-bezier(.16,.85,.16,1)'});
+        setTimeout(()=>{if(el.parentNode) el.parentNode.removeChild(el);},fall+200);
+      }
+    }
+
+    // make postcard visible style initial
+    postcard.style.opacity='0';
+    postcard.style.transform='scale(.98)';
+    postcard.classList.add('hidden');
+
+    // small accessibility: allow keyboard 'b' to blow
+    window.addEventListener('keydown', (e)=>{ if(e.key.toLowerCase()==='b') triggerBlow();});
+
+    // prevent accidental selection
+    document.addEventListener('selectstart', e=>e.preventDefault());
+  </script>
+</body>
+</html>
